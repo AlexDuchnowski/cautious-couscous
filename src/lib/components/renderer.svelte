@@ -4,9 +4,6 @@
         CellClass,
         Direction,
         Empty,
-        Wall,
-        Goal,
-        Sticky,
         Portal,
         type Level,
         type Movement,
@@ -33,25 +30,32 @@
     const cellSize = 20 * renderScale;      // pixels
     const strokeWidth = 1 / renderScale;    // pixels
     const strokeOffset = 0.5 * strokeWidth;
-    const width = level.grid[0].length;
-    const height = level.grid.length;
     const margin = 3;                       // pixels
-    const svgWidth = width * cellSize + (width * strokeWidth + 2 * strokeWidth) + margin * 2;
-    const svgHeight = height * cellSize + (height * strokeWidth + 2 * strokeWidth) + margin * 2;
-    const cells: {
-        cell: CellClass;
-        position: Vec2;
-    }[] = [];
-    for(let x = 0; x < width; x++) {
-        for (let y = 0; y < height; y++) {
-            if (!(level.grid[y][x] instanceof Empty)) {
-                cells.push({
-                    cell: level.grid[y][x],
-                    position: { x, y }
-                });
+
+    /* === RUNES ============================== */
+    let width = $derived(level.grid[0].length);
+    let height = $derived(level.grid.length);
+    let svgWidth = $derived(width * cellSize + (width * strokeWidth + 2 * strokeWidth) + margin * 2);
+    let svgHeight = $derived(height * cellSize + (height * strokeWidth + 2 * strokeWidth) + margin * 2);
+    let cells = $derived.by(() => {
+        const nextCells: {
+            cell: CellClass;
+            position: Vec2;
+        }[] = [];
+
+        for(let x = 0; x < width; x++) {
+            for (let y = 0; y < height; y++) {
+                if (!(level.grid[y][x] instanceof Empty)) {
+                    nextCells.push({
+                        cell: level.grid[y][x],
+                        position: { x, y }
+                    });
+                }
             }
         }
-    }
+
+        return nextCells;
+    });
 
     /* === BINDINGS =========================== */
     let svg: SVGElement;
@@ -70,6 +74,7 @@
     }
 
     /* === RUNES ============================== */
+    // svelte-ignore state_referenced_locally
     let playerPosition = $state(level.playerPosition);
     let playerTranslate = $derived(getTranslate(playerPosition));
 

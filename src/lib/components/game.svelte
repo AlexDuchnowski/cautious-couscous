@@ -1,6 +1,5 @@
 <script lang="ts">
     /* === IMPORTS ============================ */
-    import { tick } from "svelte";
     import { Game } from "$lib/game";
     import type { Vec2, Movement } from "$lib/types";
     import Renderer from "$components/renderer.svelte";
@@ -26,13 +25,19 @@
     let controlArea: HTMLElement;
 
     /* === GAME =============================== */
-    console.log("Stage:", stageIndex, "Level:", levelIndex);
-    const level = levelIndex === -1 ?
-        menu[stageIndex] :
-        stages[stageIndex][levelIndex];
-    console.log("Loaded level:", level);
+    const level = $derived(
+        levelIndex === -1
+            ? menu[stageIndex]
+            : stages[stageIndex][levelIndex]
+    );
+    // svelte-ignore state_referenced_locally
     let game: Game = new Game(level);
-    console.log("Initialized game:", game);
+    $effect(() => {
+        console.log("Stage:", stageIndex, "Level:", levelIndex);
+        console.log("Loaded level:", level);
+        game = new Game(level);
+        console.log("Initialized game:", game);
+    });
 
     /* === INTERACTIONS ======================= */
     let currentPointerId: number | null = null;
